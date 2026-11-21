@@ -1,0 +1,53 @@
+# ---------------------------------------------------------------
+# Global settings
+# ---------------------------------------------------------------
+test_size: 0.2
+random_state: 42
+cv_folds: 5
+n_trials: 30
+experiment_name: Telco_Churn_DVC_Pipeline
+
+# Probability cutoff for turning churn probability into a Yes/No prediction.
+# Tuned later based on how many customers the retention team can contact.
+decision_threshold: 0.5
+
+# ---------------------------------------------------------------
+# Automated multi-criteria champion selection
+# ---------------------------------------------------------------
+selection:
+  # Metric used for ranking models and measuring overfitting.
+  # Churn is imbalanced (~27%), so we use F1 instead of accuracy.
+  primary_metric: f1
+
+  # Rule 1 - hard filter: (train score - validation score), in percentage
+  # points, must be STRICTLY below this value.
+  max_score_gap_pct: 5.0
+
+  # Rule 2 - eligible models within this many percentage points of the best
+  # eligible validation score are treated as equally good "finalists".
+  score_tolerance_pct: 1.0
+
+  # Rules 3-5 - among finalists, lower is better. Each criterion is min-max
+  # normalised across finalists (0 = best, 1 = worst) and combined with
+  # these weights. Order of importance: size > train time > predict time.
+  weights:
+    model_size_mb: 0.4
+    training_time_seconds: 0.3
+    prediction_time_ms: 0.3
+
+  # If NO model passes the gap rule: "smallest_gap" picks the model with the
+  # smallest gap (and logs a warning); "error" stops the pipeline.
+  fallback_if_none_eligible: smallest_gap
+
+  # Trials whose CV train/val gap is >= the threshold are penalised so
+  # Optuna steers toward low-overfitting configurations.
+  gap_penalty_in_search: true
+  gap_penalty_weight: 1.0
+
+# ---------------------------------------------------------------
+# Timing measurement settings
+# ---------------------------------------------------------------
+measurement:
+  training_time_repeats: 3        # final fit repeated N times, median reported
+  prediction_n_samples: 50        # single-row predictions per repetition
+  prediction_repeats: 5           # repetitions, median reported

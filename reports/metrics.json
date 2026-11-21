@@ -1,0 +1,22 @@
+{
+    "accuracy": 0.752306600425834,
+    "baseline_accuracy": 0.7345635202271115,
+    "accuracy_vs_baseline": 0.017743080198722505,
+    "precision": 0.5219683655536028,
+    "recall": 0.7941176470588235,
+    "f1": 0.6299045599151644,
+    "roc_auc": 0.843042961585161,
+    "true_negatives": 763,
+    "false_positives": 272,
+    "false_negatives": 77,
+    "true_positives": 297,
+    "decision_threshold": 0.5,
+    "champion_cv_score": 0.6357359432992512,
+    "champion_training_score_pct": 67.4673071790766,
+    "champion_validation_score_pct": 63.57359432992512,
+    "champion_score_gap_pct": 3.893712849151477,
+    "champion_model_size_mb": 5.897737503051758,
+    "champion_training_time_seconds": 0.552446499998041,
+    "champion_prediction_time_ms": 55.26904400001513,
+    "test_vs_validation_gap_pct": 0.5831383384086877
+}

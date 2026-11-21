@@ -1,0 +1,165 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+    - path: data/raw/Telco-Customer-Churn.csv
+      hash: md5
+      md5: 0f9de68e012bd3aed5fa7cdc9fc421af
+      size: 977501
+    - path: src/data_ingestion.py
+      hash: md5
+      md5: 6c4a4826e5c3ebfbfa85ccbd1e10ae78
+      size: 2553
+    outs:
+    - path: data/ingested/telco.csv
+      hash: md5
+      md5: 9038619b7274f411478b04eb64db9a29
+      size: 892559
+  data_preprocessing:
+    cmd: python src/data_preprocessing.py
+    deps:
+    - path: data/ingested/telco.csv
+      hash: md5
+      md5: 9038619b7274f411478b04eb64db9a29
+      size: 892559
+    - path: src/data_preprocessing.py
+      hash: md5
+      md5: 221d455f69fdd6e7e545a448b2a4534f
+      size: 1434
+    params:
+      params.yaml:
+        random_state: 42
+        test_size: 0.2
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 6d6851b7e3be9d94837cc17032db3c5f
+      size: 178939
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 9e05cc70cab5a1d95e6ecbfd5578cd63
+      size: 713870
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 6d6851b7e3be9d94837cc17032db3c5f
+      size: 178939
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 9e05cc70cab5a1d95e6ecbfd5578cd63
+      size: 713870
+    - path: src/feature_engineering.py
+      hash: md5
+      md5: d03126d73bab5ef07a8ead07a0de4026
+      size: 2233
+    outs:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 651992ab078d1de445fac02fa98152b4
+      size: 176115
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: fda03334dfc961733eca77007da0f8ee
+      size: 702596
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: e958151f165f7f472b725188c9e97a20
+      size: 4234
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: f597c5156799e0428077438ebc926949
+      size: 16909
+  model_building:
+    cmd: python src/model_building.py
+    deps:
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: fda03334dfc961733eca77007da0f8ee
+      size: 702596
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: f597c5156799e0428077438ebc926949
+      size: 16909
+    - path: src/model_building.py
+      hash: md5
+      md5: 4c710cebf2c498a5d4ff479bc61e1d8f
+      size: 24022
+    params:
+      params.yaml:
+        cv_folds: 5
+        experiment_name: Telco_Churn_DVC_Pipeline
+        measurement:
+          training_time_repeats: 3
+          prediction_n_samples: 50
+          prediction_repeats: 5
+        n_trials: 30
+        random_state: 42
+        selection:
+          primary_metric: f1
+          max_score_gap_pct: 5.0
+          score_tolerance_pct: 1.0
+          weights:
+            model_size_mb: 0.4
+            training_time_seconds: 0.3
+            prediction_time_ms: 0.3
+          fallback_if_none_eligible: smallest_gap
+          gap_penalty_in_search: true
+          gap_penalty_weight: 1.0
+    outs:
+    - path: models
+      hash: md5
+      md5: 8703820bf07a14a77988225798247307.dir
+      size: 15934144
+      nfiles: 7
+    - path: reports/model_comparison.csv
+      hash: md5
+      md5: 5c17addd681dae05aa1d20a5d4820d43
+      size: 588
+    - path: reports/model_comparison.md
+      hash: md5
+      md5: 395b02e869354c7a7ed41cc3ef5f238c
+      size: 846
+    - path: reports/model_selection.json
+      hash: md5
+      md5: b3f5f3099231764b3dc2e260fb74e919
+      size: 5875
+  model_evaluation:
+    cmd: python src/model_evaluation.py
+    deps:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: 651992ab078d1de445fac02fa98152b4
+      size: 176115
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: e958151f165f7f472b725188c9e97a20
+      size: 4234
+    - path: models
+      hash: md5
+      md5: 8703820bf07a14a77988225798247307.dir
+      size: 15934144
+      nfiles: 7
+    - path: reports/model_selection.json
+      hash: md5
+      md5: b3f5f3099231764b3dc2e260fb74e919
+      size: 5875
+    - path: src/model_evaluation.py
+      hash: md5
+      md5: 0e548532d8d12d4c0f77ccd17884e190
+      size: 9693
+    params:
+      params.yaml:
+        decision_threshold: 0.5
+        experiment_name: Telco_Churn_DVC_Pipeline
+    outs:
+    - path: reports/evaluation_details.json
+      hash: md5
+      md5: 03927be301b23d65b9f01980092a3004
+      size: 7440
+    - path: reports/metrics.json
+      hash: md5
+      md5: e2ec6b595d2bed4a03b71ab8683786e2
+      size: 845
