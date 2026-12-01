@@ -14,3 +14,5 @@ mlflow.db
 /data/ingested/
 /data/processed/
 /models/
+/data/monitoring
+logs/

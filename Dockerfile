@@ -9,6 +9,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py .
 COPY params.yaml .
 COPY models/model.pkl models/model.pkl
+COPY src/__init__.py src/__init__.py
+COPY src/monitor_drift.py src/monitor_drift.py
 
 EXPOSE 8501
 

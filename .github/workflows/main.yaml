@@ -40,6 +40,9 @@ jobs:
       - name: Run DVC pipeline (train, compare, select champion, evaluate)
         run: dvc repro
 
+      - name: Run tests
+        run: pytest tests/ -v
+        
       - name: Show metrics
         run: dvc metrics show
 
