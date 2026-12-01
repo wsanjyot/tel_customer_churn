@@ -20,7 +20,7 @@ A reproducible machine learning system that predicts which telecom customers are
 
 ## 🏛️ System Architecture
 
-![Architecture](docs/architecture.png)
+![Architecture](architecture.png)
 
 ## 📁 Repository Structure
 
